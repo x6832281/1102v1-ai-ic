@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幻境回声 · 暗场典藏剧场 (Direction 1)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<style>
+:root {
+  --bg: #08090d;
+  --bg-elevated: #10131a;
+  --surface: #151923;
+  --line: rgba(237, 232, 223, 0.12);
+  --line-strong: rgba(217, 176, 97, 0.42);
+  --text: #ede8df;
+  --text-dim: #9d9689;
+  --gold: #d9b061;
+  --gold-soft: rgba(217, 176, 97, 0.14);
+  --cyan: #48b8a8;
+  --font-serif: "Noto Serif SC", "Songti SC", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+/* 极简剧场顶栏 */
+.theater-nav {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 48px;
+  background: rgba(8, 9, 13, 0.86);
+  backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand img { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--line-strong); }
+.brand-name { font-family: var(--font-serif); font-size: 18px; font-weight: 700; letter-spacing: 0.04em; }
+.nav-links { display: flex; align-items: center; gap: 28px; color: var(--text-dim); font-size: 14px; }
+.nav-links button:hover, .nav-links button.active { color: var(--text); }
+.nav-actions { display: flex; align-items: center; gap: 12px; }
+.btn-ghost {
+  padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line);
+  font-size: 13px; color: var(--text-dim); transition: border-color 0.2s, color 0.2s;
+}
+.btn-ghost:hover { border-color: var(--text); color: var(--text); }
+.btn-gold {
+  padding: 9px 20px; border-radius: 6px; background: var(--gold); color: #120f08;
+  font-weight: 600; font-size: 14px; transition: transform 0.15s, filter 0.2s;
+}
+.btn-gold:hover { filter: brightness(1.08); transform: translateY(-1px); }
+
+/* 首屏：今日入戏舞台 */
+.stage-wrap {
+  position: relative; overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse 80% 70% at 24% 40%, rgba(217, 176, 97, 0.09), transparent 70%),
+              linear-gradient(180deg, rgba(8, 9, 13, 0.72), var(--bg)),
+              url('../public/pixel-tavern/bg-echo.png') center/cover no-repeat;
+}
+.stage {
+  max-width: 1344px; margin: 0 auto;
+  padding: 52px 48px 64px;
+  display: grid; grid-template-columns: 360px 1fr; gap: 56px; align-items: center;
+}
+.portrait-frame {
+  position: relative; aspect-ratio: 3 / 4; border-radius: 8px; overflow: hidden;
+  background: var(--bg-elevated);
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.75);
+}
+.portrait-frame canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.portrait-caption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 28px 18px 14px;
+  background: linear-gradient(transparent, rgba(8, 9, 13, 0.92));
+  display: flex; justify-content: space-between; align-items: flex-end; font-size: 13px; color: var(--text-dim);
+}
+.stage-meta { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+.cat-pill {
+  padding: 4px 12px; border-radius: 4px; border: 1px solid var(--line-strong);
+  background: var(--gold-soft); color: var(--gold); font-size: 13px; font-weight: 500;
+}
+.chapter-info { font-size: 13px; color: var(--text-dim); }
+.stage-title {
+  font-family: var(--font-serif); font-size: clamp(34px, 4vw, 52px);
+  font-weight: 900; line-height: 1.15; letter-spacing: 0.02em; margin-bottom: 8px;
+}
+.stage-role { font-size: 17px; color: var(--gold); font-family: var(--font-serif); margin-bottom: 24px; }
+.stage-quote {
+  position: relative; padding: 20px 24px; margin-bottom: 24px;
+  background: rgba(16, 19, 26, 0.85); border-left: 3px solid var(--gold); border-radius: 0 8px 8px 0;
+  font-size: 15.5px; line-height: 1.8; color: var(--text);
+}
+.stage-quote .act { color: var(--text-dim); font-style: italic; }
+.stage-quote .talk { color: #f6dc9c; }
+.stage-lore {
+  display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 28px;
+}
+.lore-chip {
+  padding: 6px 14px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line);
+  font-size: 13px; color: var(--text-dim); transition: all 0.2s;
+}
+.lore-chip:hover, .lore-chip.active { border-color: var(--gold); color: var(--text); background: var(--gold-soft); }
+.lore-detail {
+  padding: 14px 18px; margin-bottom: 26px; border-radius: 6px;
+  background: rgba(21, 25, 35, 0.7); border: 1px solid var(--line);
+  font-size: 14px; color: var(--text-dim); line-height: 1.7;
+}
+.stage-cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.btn-enter {
+  padding: 13px 28px; border-radius: 6px; background: var(--gold); color: #120f08;
+  font-weight: 700; font-size: 15px; letter-spacing: 0.02em;
+}
+.btn-enter:hover { filter: brightness(1.08); }
+.btn-alt {
+  padding: 12px 22px; border-radius: 6px; border: 1px solid var(--line);
+  font-size: 14px; color: var(--text); background: rgba(255,255,255,0.03);
+}
+.btn-alt:hover { border-color: var(--text-dim); }
+
+/* 中部：剧照片单矩阵 */
+.catalog { max-width: 1344px; margin: 0 auto; padding: 48px 48px 72px; }
+.catalog-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 20px; margin-bottom: 28px; padding-bottom: 18px; border-bottom: 1px solid var(--line);
+}
+.catalog-title { font-family: var(--font-serif); font-size: 24px; font-weight: 700; }
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.filter-btn {
+  padding: 7px 15px; border-radius: 6px; font-size: 13.5px; color: var(--text-dim);
+  border: 1px solid transparent; transition: all 0.18s;
+}
+.filter-btn:hover { color: var(--text); background: var(--surface); }
+.filter-btn.active { color: var(--gold); border-color: var(--line-strong); background: var(--gold-soft); }
+
+.film-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 24px;
+}
+.film-card {
+  display: flex; flex-direction: column; text-align: left;
+  background: var(--bg-elevated); border: 1px solid var(--line); border-radius: 8px;
+  overflow: hidden; transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s;
+}
+.film-card:hover { transform: translateY(-5px); border-color: var(--line-strong); }
+.film-card.active { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.film-cover { position: relative; aspect-ratio: 3 / 4; background: #0c0e14; overflow: hidden; }
+.film-cover canvas { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform 0.4s ease; }
+.film-card:hover .film-cover canvas { transform: scale(1.03); }
+.film-tag {
+  position: absolute; top: 10px; left: 10px; padding: 3px 9px; border-radius: 4px;
+  background: rgba(8, 9, 13, 0.78); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255,255,255,0.14); font-size: 12px; color: var(--text);
+}
+.film-body { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+.film-name { font-family: var(--font-serif); font-size: 18px; font-weight: 700; margin-bottom: 2px; }
+.film-sub { font-size: 13px; color: var(--gold); margin-bottom: 10px; }
+.film-excerpt {
+  font-size: 13px; color: var(--text-dim); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.theater-foot {
+  border-top: 1px solid var(--line); padding: 28px 48px;
+  max-width: 1344px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+  color: var(--text-dim); font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .theater-nav { padding: 14px 18px; }
+  .nav-links { display: none; }
+  .stage { grid-template-columns: 1fr; padding: 28px 18px 36px; gap: 28px; }
+  .portrait-frame { max-width: 280px; margin: 0 auto; width: 100%; }
+  .catalog { padding: 32px 18px 56px; }
+  .film-grid { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  .theater-foot { padding: 22px 18px; }
+}
+</style>
+</head>
+<body>
+
+<header class="theater-nav">
+  <div class="brand">
+    <img src="../public/pixel-tavern/brand/icon-64.png" alt="幻境回声">
+    <span class="brand-name">幻境回声</span>
+  </div>
+  <nav class="nav-links">
+    <button class="active">剧场档案</button>
+    <button>我的收藏</button>
+    <button>创作者工坊</button>
+    <button>会话纪要</button>
+  </nav>
+  <div class="nav-actions">
+    <button class="btn-ghost">经典核心</button>
+    <button class="btn-gold">偏好设置</button>
+  </div>
+</header>
+
+<section class="stage-wrap">
+  <div class="stage">
+    <div class="portrait-frame">
+      <canvas id="stage-canvas" width="360" height="480"></canvas>
+      <div class="portrait-caption">
+        <span id="stage-ambient">音律 · 雨夜琴韵</span>
+        <span id="stage-seed">档案编号 #71</span>
+      </div>
+    </div>
+    <div>
+      <div class="stage-meta">
+        <span class="cat-pill" id="stage-cat">奇幻传说</span>
+        <span class="chapter-info" id="stage-chapters">共 3 幕剧情 · 含世界书设定集</span>
+      </div>
+      <h1 class="stage-title" id="stage-name">白澈</h1>
+      <div class="stage-role" id="stage-title">雨港灯夫</div>
+      <div class="stage-quote" id="stage-greeting"></div>
+      <div class="stage-lore" id="stage-lore-list"></div>
+      <div class="lore-detail" id="stage-lore-detail">点击上方世界书条目，展开角色背后隐藏的设定记忆。</div>
+      <div class="stage-cta">
+        <button class="btn-enter" id="btn-enter-chat">进入剧场对话</button>
+        <button class="btn-alt" id="btn-next-alt">切换开场白</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="catalog">
+  <div class="catalog-head">
+    <h2 class="catalog-title">全部角色片单</h2>
+    <div class="filter-bar" id="filter-bar"></div>
+  </div>
+  <div class="film-grid" id="film-grid"></div>
+</main>
+
+<footer class="theater-foot">
+  <span>幻境回声 · EchoCraft 叙事剧场（方向一：暗场典藏展柜）</span>
+  <span>共归档 9 位原创角色 · 对话内容由 AI 生成</span>
+</footer>
+
+<script src="../public/pixel-tavern/cards.js"></script>
+<script src="../public/pixel-tavern/portrait-painter.js"></script>
+<script src="../public/pixel-tavern/avatars.js"></script>
+<script>
+(function() {
+  const chars = window.PT_CARD_CHARACTERS || [];
+  const CAT_NAMES = {
+    all: '全部世界观', fantasy: '奇幻传说', neon: '霓虹异能',
+    history: '古风宫廷', mystery: '校园思辨', quiet: '日常温柔', odyssey: '星海漫游'
+  };
+  const AMBIENT_NAMES = ['篝火微光', '雨夜琴韵', '霓虹脉冲', '古刹钟鸣', '深空电波', '午后茶歇', '海风灯塔'];
+
+  let currentCat = 'all';
+  let activeId = chars[0]?.id || 'card-baiche';
+  let altIndex = 0;
+
+  function formatRich(str) {
+    return str
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/（([^）]+)）/g, '<span class="act">（$1）</span>')
+      .replace(/「([^」]+)」/g, '<span class="talk">「$1」</span>');
+  }
+
+  function renderStage(c) {
+    if (!c) return;
+    const cv = document.getElementById('stage-canvas');
+    if (window.PTAvatar) {
+      PTAvatar.draw(cv, c);
+    }
+    document.getElementById('stage-name').textContent = c.name;
+    document.getElementById('stage-title').textContent = c.title;
+    document.getElementById('stage-cat').textContent = CAT_NAMES[c.category] || c.category;
+    document.getElementById('stage-seed').textContent = '档案 #' + (c.seed || 10);
+    document.getElementById('stage-ambient').textContent = '音律 · ' + (AMBIENT_NAMES[c.ambient || 0] || '环境音');
+    const chLen = (c.script && c.script.chapters) ? c.script.chapters.length : 0;
+    const loreLen = (c.lore && c.lore.length) || 0;
+    document.getElementById('stage-chapters').textContent = (chLen ? `共 ${chLen} 幕剧情` : '自由叙事') + ` · ${loreLen} 条世界书`;
+
+    const alts = (c.alts && c.alts.length) ? c.alts : [c.greeting];
+    const gText = alts[altIndex % alts.length] || c.greeting || '';
+    document.getElementById('stage-greeting').innerHTML = formatRich(gText);
+
+    const loreList = document.getElementById('stage-lore-list');
+    const loreDetail = document.getElementById('stage-lore-detail');
+    loreList.innerHTML = '';
+    const lores = c.lore || [];
+    lores.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'lore-chip' + (idx === 0 ? ' active' : '');
+      btn.textContent = item.title || ('设定 ' + (idx + 1));
+      btn.onclick = () => {
+        loreList.querySelectorAll('.lore-chip').forEach(el => el.classList.remove('active'));
+        btn.classList.add('active');
+        loreDetail.textContent = item.text;
+      };
+      loreList.appendChild(btn);
+    });
+    if (lores[0]) loreDetail.textContent = lores[0].text;
+  }
+
+  function renderFilters() {
+    const bar = document.getElementById('filter-bar');
+    bar.innerHTML = '';
+    Object.keys(CAT_NAMES).forEach(k => {
+      const btn = document.createElement('button');
+      btn.className = 'filter-btn' + (k === currentCat ? ' active' : '');
+      btn.textContent = CAT_NAMES[k];
+      btn.onclick = () => { currentCat = k; renderFilters(); renderGrid(); };
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('film-grid');
+    grid.innerHTML = '';
+    const list = currentCat === 'all' ? chars : chars.filter(c => c.category === currentCat);
+    list.forEach(c => {
+      const card = document.createElement('button');
+      card.className = 'film-card' + (c.id === activeId ? ' active' : '');
+      card.innerHTML = `
+        <div class="film-cover">
+          <canvas width="240" height="320"></canvas>
+          <span class="film-tag">${CAT_NAMES[c.category] || c.category}</span>
+        </div>
+        <div class="film-body">
+          <div>
+            <div class="film-name">${c.name}</div>
+            <div class="film-sub">${c.title}</div>
+          </div>
+          <div class="film-excerpt">${(c.greeting || '').replace(/[（）「」]/g, '')}</div>
+        </div>
+      `;
+      const cv = card.querySelector('canvas');
+      if (window.PTAvatar) PTAvatar.draw(cv, c);
+      card.onclick = () => {
+        activeId = c.id;
+        altIndex = 0;
+        renderStage(c);
+        renderGrid();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('btn-next-alt').onclick = () => {
+    altIndex++;
+    renderStage(chars.find(c => c.id === activeId));
+  };
+  document.getElementById('btn-enter-chat').onclick = () => {
+    const c = chars.find(x => x.id === activeId);
+    alert(`即将进入与「${c ? c.name : ''}」的剧场对话（原型预览）`);
+  };
+
+  renderFilters();
+  renderGrid();
+  renderStage(chars.find(c => c.id === activeId) || chars[0]);
+})();
+</script>
+</body>
+</html>

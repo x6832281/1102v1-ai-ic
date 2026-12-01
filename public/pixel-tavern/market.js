@@ -154,38 +154,116 @@ function renderGrid(sel, chars, emptyText) {
     chars.forEach(c => grid.appendChild(makeCardEl(c)));
 }
 
-/* 焦点档案（SPOTLIGHT）：推荐角色优先，无推荐标记时按分类首见兜底，保证不空 */
+/* 今日剧场舞台（方向一 × 方向三融合）：主舞台渲染与互动 */
+let heroCharId = null;
+let heroAltIdx = 0;
+const HERO_AMBIENTS = ['篝火微光', '雨夜琴韵', '霓虹脉冲', '古刹钟鸣', '深空电波', '午后茶歇', '海风灯塔'];
+
+function formatStageRich(str) {
+    return esc(str)
+        .replace(/（([^）]+)）/g, '<span class="act">（$1）</span>')
+        .replace(/「([^」]+)」/g, '<span class="talk">「$1」</span>');
+}
+
+function renderHeroStage(char) {
+    const stage = $('#hero-stage');
+    if (!stage) return;
+    const pool = allChars();
+    const c = char || pool.find(x => x.id === heroCharId) || pool[0];
+    if (!c) return;
+    heroCharId = c.id;
+
+    const cv = $('#hero-stage-canvas');
+    if (cv && window.PTAvatar) PTAvatar.draw(cv, c);
+
+    const ambEl = $('#hero-stage-ambient');
+    if (ambEl) ambEl.textContent = '音律 · ' + (HERO_AMBIENTS[c.ambient || 0] || '环境音');
+    const seedEl = $('#hero-stage-seed');
+    if (seedEl) seedEl.textContent = '档案 #' + (c.seed || 10);
+
+    const catEl = $('#hero-stage-cat');
+    if (catEl) catEl.textContent = catName(c.category);
+    const chpEl = $('#hero-stage-chapters');
+    if (chpEl) {
+        const chLen = (c.script && c.script.chapters) ? c.script.chapters.length : 0;
+        const loreLen = (c.lore && c.lore.length) || 0;
+        chpEl.textContent = (chLen ? `共 ${chLen} 幕剧情` : '自由叙事') + ` · ${loreLen} 条世界书`;
+    }
+
+    const nameEl = $('#hero-stage-name');
+    if (nameEl) nameEl.textContent = c.name;
+    const roleEl = $('#hero-stage-role');
+    if (roleEl) roleEl.textContent = c.title || '';
+
+    const alts = (c.alts && c.alts.length) ? c.alts : [c.greeting];
+    const gText = alts[heroAltIdx % alts.length] || c.greeting || '';
+    const quoteEl = $('#hero-stage-quote');
+    if (quoteEl) quoteEl.innerHTML = formatStageRich(gText);
+
+    const replyEl = $('#hero-stage-reply');
+    if (replyEl) { replyEl.classList.add('hidden'); replyEl.innerHTML = ''; }
+
+    const loresBox = $('#hero-stage-lores');
+    const loreDetail = $('#hero-stage-lore-detail');
+    if (loresBox && loreDetail) {
+        loresBox.innerHTML = '';
+        const lores = c.lore || [];
+        loresBox.classList.toggle('hidden', !lores.length);
+        loreDetail.classList.toggle('hidden', !lores.length);
+        lores.forEach((item, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'hs-lore-chip' + (idx === 0 ? ' active' : '');
+            b.textContent = item.title || ('设定 ' + (idx + 1));
+            b.addEventListener('click', () => {
+                loresBox.querySelectorAll('.hs-lore-chip').forEach(el => el.classList.remove('active'));
+                b.classList.add('active');
+                loreDetail.textContent = item.text || '';
+            });
+            loresBox.appendChild(b);
+        });
+        if (lores[0]) loreDetail.textContent = lores[0].text || '';
+    }
+
+    const branchesBox = $('#hero-stage-branches');
+    if (branchesBox) {
+        branchesBox.innerHTML = '';
+        const ops = (c.script && c.script.options) || ['继续和 ta 聊聊这件事', '询问背后的故事'];
+        ops.slice(0, 2).forEach((op, idx) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'hs-branch-chip';
+            b.textContent = op;
+            b.addEventListener('click', () => {
+                if (!replyEl) return;
+                const fb = (c.script && c.script.fallbacks && c.script.fallbacks[idx % c.script.fallbacks.length]) || '……';
+                replyEl.classList.remove('hidden');
+                replyEl.innerHTML = `<div class="hs-reply-user">${esc(op)}</div><div class="hs-reply-char">${formatStageRich(fb)}</div>`;
+            });
+            branchesBox.appendChild(b);
+        });
+    }
+
+    const btnChat = $('#btn-hero-chat');
+    if (btnChat) btnChat.onclick = () => {
+        if (typeof window.openChat === 'function') window.openChat(c.id, gText);
+    };
+    const btnAlt = $('#btn-hero-alt');
+    if (btnAlt) btnAlt.onclick = () => {
+        heroAltIdx++;
+        renderHeroStage(c);
+    };
+    const btnDet = $('#btn-hero-detail');
+    if (btnDet) btnDet.onclick = () => openDetail(c.id);
+}
+
+/* 焦点档案（SPOTLIGHT）：首屏今日剧场舞台渲染 */
 function renderSpotlight() {
-    const strip = $('#shelf-strip');
-    strip.innerHTML = '';
     const day = Math.floor(Date.now() / 864e5);
     const pool = allChars();
-    const rotated = pool.map((c, i) => pool[(i + day) % pool.length]);
-    let featured = rotated.filter(c => (c.tags || []).includes('推荐'));
-    if (!featured.length) {
-        const seen = new Set();
-        featured = rotated.filter(c => (c.category === 'custom' ? true : !seen.has(c.category) && seen.add(c.category)));
-    }
-    featured.slice(0, 8).forEach(c => {
-        const el = document.createElement('div');
-        el.className = 'spot-item';
-        el.tabIndex = 0;
-        el.setAttribute('role', 'button');
-        el.setAttribute('aria-label', '聚焦角色 ' + c.name);
-        const raw = ((c.alts && c.alts[0]) || c.greeting || '').replace(/\s+/g, ' ').trim();
-        const quote = raw.length > 32 ? raw.slice(0, 32) + '…' : raw;
-        el.innerHTML =
-            `<div class="spot-avatar"><img src="${PTAvatar.toDataURL(c, 112)}" alt=""></div>` +
-            `<div class="spot-meta"><div class="spot-name">${highlight(c.name, searchQ)}</div>` +
-            `<div class="spot-title"><span class="cc-title">${esc(c.title || '')}</span><span class="cc-sep"> · </span><span class="cc-cat">${esc(catName(c.category))}</span></div>` +
-            (quote ? `<div class="spot-quote">${esc(quote)}</div>` : '') +
-            `</div>`;
-        el.addEventListener('click', () => openDetail(c.id));
-        el.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openDetail(c.id); }
-        });
-        strip.appendChild(el);
-    });
+    if (!pool.length) return;
+    const picked = pool.find(x => x.id === heroCharId) || pool[day % pool.length];
+    renderHeroStage(picked);
 }
 
 function renderMarket() {
@@ -202,6 +280,9 @@ function renderMarket() {
 function openDetail(id) {
     const c = findChar(id);
     if (!c) return;
+    heroCharId = id;
+    heroAltIdx = 0;
+    renderHeroStage(c);
     state.currentDetail = id;
     PTAvatar.draw($('#detail-avatar'), c);
     $('#detail-name').textContent = c.name;

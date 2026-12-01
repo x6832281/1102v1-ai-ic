@@ -27,13 +27,13 @@
     <title>幻境回声 · EchoCraft — 沉浸式叙事沙龙 · 角色档案室</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;700;900&display=swap">
     <link rel="icon" href="/pixel-tavern/brand/icon-32.png" type="image/png" sizes="32x32">
     <link rel="apple-touch-icon" href="/pixel-tavern/brand/icon-192.png">
     <link rel="preload" href="/pixel-tavern/portrait-painter.js" as="script">
-    <link rel="preload" href="/pixel-tavern/bg-echo.png?v=2150" as="image">
+    <link rel="preload" href="/pixel-tavern/bg-echo.png?v=2200" as="image">
     <link rel="preload" href="/pixel-tavern/fonts/zpix-subset.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/pixel-tavern/style.css?v=2150">
+    <link rel="stylesheet" href="/pixel-tavern/style.css?v=2200">
 </head>
 <body data-skin="clean">
 
@@ -51,16 +51,24 @@
     <!-- ===== 顶栏 ===== -->
     <header id="topbar">
         <div class="tb-left">
-            <button class="px-btn sq" id="btn-drawer" title="控制台">☰</button>
+            <button class="px-btn sq" id="btn-drawer" title="控制台抽屉">☰</button>
             <canvas id="logo-canvas" width="40" height="40" title="幻境回声"></canvas>
             <div class="logo-text">
                 <div class="logo-zh">幻境回声</div>
                 <div class="logo-en">ECHOCRAFT</div>
             </div>
-            <span class="px-badge" id="version-badge">V2.2</span>
+            <span class="px-badge" id="version-badge">V2.3</span>
         </div>
+        <nav id="top-nav" aria-label="主导航">
+            <button class="top-nav-item active" data-view="market" type="button">剧场档案</button>
+            <button class="top-nav-item" data-view="shelf" type="button">收藏架</button>
+            <button class="top-nav-item" data-view="build" type="button">创作者工坊</button>
+            <button class="top-nav-item" data-view="fav" type="button">星标</button>
+            <button class="top-nav-item" data-view="history" type="button">纪要</button>
+            <button class="top-nav-item" data-view="guide" type="button">指南</button>
+        </nav>
         <div class="tb-right">
-            <div class="visit-box" title="全域共鸣会话统计">全域共鸣 <b id="visit-count">…</b> 次</div>
+            <div class="visit-box" title="全域共鸣会话统计">共鸣 <b id="visit-count">…</b></div>
             <button class="px-btn tb-btn head-ghost" id="btn-classic" title="进入经典底层核心（原版 SillyTavern）">经典核心</button>
             <button class="px-btn tb-btn" id="btn-settings-top" title="系统偏好">⚙ 偏好设置</button>
         </div>
@@ -117,21 +125,48 @@
 
             <!-- 角色档案室 -->
             <section class="view" data-view="market">
-                <div class="view-head">
-                    <h1 class="view-title"><span class="en">PERSONA DOSSIER</span>角色档案室</h1>
+                <!-- 今日剧场主舞台（方向一 × 方向三融合） -->
+                <div id="hero-stage" class="hero-stage">
+                    <div class="hs-portrait">
+                        <canvas id="hero-stage-canvas" width="360" height="480"></canvas>
+                        <div class="hs-caption">
+                            <span id="hero-stage-ambient">音律 · 雨夜琴韵</span>
+                            <span id="hero-stage-seed">档案 #71</span>
+                        </div>
+                    </div>
+                    <div class="hs-body">
+                        <div class="hs-meta">
+                            <span class="hs-cat" id="hero-stage-cat">奇幻传说</span>
+                            <span class="hs-chp" id="hero-stage-chapters">共 3 幕剧情 · 4 条世界书</span>
+                            <div class="hs-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+                        </div>
+                        <h1 class="hs-name" id="hero-stage-name">白澈</h1>
+                        <div class="hs-role" id="hero-stage-role">雨港灯夫</div>
+                        <div class="hs-quote" id="hero-stage-quote"></div>
+                        <div class="hs-preview-reply hidden" id="hero-stage-reply"></div>
+                        <div class="hs-lores" id="hero-stage-lores"></div>
+                        <div class="hs-lore-detail" id="hero-stage-lore-detail"></div>
+                        <div class="hs-branches" id="hero-stage-branches"></div>
+                        <div class="hs-actions">
+                            <button class="px-btn gold" id="btn-hero-chat" type="button">进入剧场对话</button>
+                            <button class="px-btn" id="btn-hero-alt" type="button">切换开场白</button>
+                            <button class="px-btn head-ghost" id="btn-hero-detail" type="button">查阅档案详情</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="shelf-strip" class="hidden"></div>
+
+                <div class="view-head catalog-head">
+                    <h2 class="view-title">全部角色片单</h2>
                     <div class="head-actions">
                         <button class="px-btn" id="btn-random-chat" title="随机挑选一份档案，直接建立连线">✦ 随机连线</button>
                         <input type="search" id="search-input" placeholder="检索角色姓名 / 头衔 / 特质…（按 / 聚焦）" autocomplete="off">
                     </div>
                 </div>
 
-                <div class="shelf-block">
-                    <div class="shelf-title">焦点档案 <span class="en">· SPOTLIGHT</span></div>
-                    <div id="shelf-strip"></div>
-                </div>
-
                 <div id="cat-tabs"></div>
-                <div class="grid-meta">已归档 <b id="result-count">0</b> 份人物记录 · 点击查阅背景故事并开启连线</div>
+                <div class="grid-meta">已归档 <b id="result-count">0</b> 份人物记录 · 点击卡牌查阅档案或切换舞台</div>
                 <div id="card-grid" class="card-grid"></div>
             </section>
 
@@ -440,13 +475,13 @@
     <footer class="site-foot">幻境回声 · EchoCraft — 沉浸式叙事沙龙 · 对话内容由 AI 生成，请注意辨别 · <a href="/pixel-tavern/">经典核心</a></footer>
     <div id="toast-wrap"></div>
 
-    <script src="/pixel-tavern/cards.js?v=2150"></script>
-    <script src="/pixel-tavern/data.js?v=2150"></script>
-    <script src="/pixel-tavern/portrait-painter.js?v=2150"></script>
-    <script src="/pixel-tavern/avatars.js?v=2150"></script>
-    <script src="/pixel-tavern/market.js?v=2150"></script>
-    <script src="/pixel-tavern/jukebox.js?v=2150"></script>
-    <script src="/pixel-tavern/chat.js?v=2150"></script>
-    <script src="/pixel-tavern/app.js?v=2150"></script>
+    <script src="/pixel-tavern/cards.js?v=2200"></script>
+    <script src="/pixel-tavern/data.js?v=2200"></script>
+    <script src="/pixel-tavern/portrait-painter.js?v=2200"></script>
+    <script src="/pixel-tavern/avatars.js?v=2200"></script>
+    <script src="/pixel-tavern/market.js?v=2200"></script>
+    <script src="/pixel-tavern/jukebox.js?v=2200"></script>
+    <script src="/pixel-tavern/chat.js?v=2200"></script>
+    <script src="/pixel-tavern/app.js?v=2200"></script>
 </body>
 </html>

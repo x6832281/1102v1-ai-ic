@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幻境回声 · 星轨 Bento 互动工坊 (Direction 3)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #080a0f;
+  --bento: rgba(15, 19, 28, 0.84);
+  --bento-inner: rgba(9, 12, 18, 0.72);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-glow: rgba(0, 209, 178, 0.36);
+  --text: #f1f5f9;
+  --text-dim: #94a3b8;
+  --cyan: #00d1b2;
+  --cyan-soft: rgba(0, 209, 178, 0.14);
+  --amber: #f59e0b;
+  --amber-soft: rgba(245, 158, 11, 0.14);
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--bg); color: var(--text);
+  font-family: var(--font-sans); font-size: 14.5px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% -10%, rgba(0, 209, 178, 0.14), transparent 70%),
+    radial-gradient(ellipse 40% 35% at 85% 15%, rgba(245, 158, 11, 0.08), transparent 70%);
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+/* 顶栏 */
+.topbar {
+  max-width: 1280px; margin: 0 auto; padding: 18px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; }
+.brand img { width: 28px; height: 28px; border-radius: 7px; }
+.top-nav { display: flex; gap: 24px; font-size: 14px; color: var(--text-dim); }
+.top-nav button:hover, .top-nav button.active { color: var(--text); }
+.top-cta {
+  padding: 8px 18px; border-radius: 999px; background: var(--cyan-soft);
+  border: 1px solid var(--border-glow); color: var(--cyan); font-size: 13.5px; font-weight: 600;
+}
+.top-cta:hover { background: var(--cyan); color: #061412; }
+
+/* 居中精简 Hero */
+.hero-head {
+  max-width: 780px; margin: 20px auto 32px; padding: 0 24px; text-align: center;
+}
+.hero-pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 5px 14px; border-radius: 999px; margin-bottom: 16px;
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  font-size: 12.5px; color: var(--text-dim);
+}
+.hero-pill i { width: 7px; height: 7px; border-radius: 50%; background: var(--cyan); display: inline-block; }
+.hero-title {
+  font-size: clamp(30px, 4.2vw, 48px); font-weight: 700; letter-spacing: -0.02em; line-height: 1.18;
+  margin-bottom: 12px;
+}
+.hero-sub { font-size: 15.5px; color: var(--text-dim); }
+
+/* 核心 Bento 网格 */
+.bento-wrap { max-width: 1280px; margin: 0 auto; padding: 0 32px 64px; }
+.bento-grid {
+  display: grid;
+  grid-template-columns: 1.35fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+.tile {
+  background: var(--bento); border: 1px solid var(--border); border-radius: 16px;
+  padding: 22px; backdrop-filter: blur(16px);
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.7);
+}
+.tile-head {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+}
+.tile-title { font-size: 15.5px; font-weight: 600; }
+.tile-sub { font-size: 13px; color: var(--text-dim); }
+
+/* 左大格：实时剧场对话台 */
+.tile-theater { grid-row: 1 / 3; display: flex; flex-direction: column; justify-content: space-between; }
+.char-banner {
+  display: flex; align-items: center; gap: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
+}
+.char-banner canvas {
+  width: 68px; height: 90px; border-radius: 10px; border: 1px solid var(--border-glow);
+  object-fit: cover; flex-shrink: 0;
+}
+.char-banner-info h2 { font-size: 20px; font-weight: 700; }
+.char-banner-info p { font-size: 13.5px; color: var(--cyan); }
+.char-banner-badges { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.badge-mono {
+  font-family: var(--font-mono); font-size: 12px; padding: 4px 10px; border-radius: 6px;
+  background: var(--bento-inner); border: 1px solid var(--border); color: var(--text-dim);
+}
+
+.chat-preview {
+  margin: 16px 0; padding: 16px; border-radius: 12px;
+  background: var(--bento-inner); border: 1px solid var(--border);
+  flex: 1; display: flex; flex-direction: column; gap: 12px;
+}
+.msg-bubble {
+  padding: 12px 15px; border-radius: 12px; font-size: 14px; line-height: 1.7;
+  background: rgba(20, 26, 38, 0.9); border: 1px solid var(--border);
+  border-left: 3px solid var(--cyan);
+}
+.msg-bubble .act { color: var(--text-dim); font-style: italic; }
+.msg-bubble .talk { color: #fde68a; }
+.msg-user {
+  align-self: flex-end; max-width: 82%; padding: 9px 14px; border-radius: 10px;
+  background: var(--cyan-soft); border: 1px solid var(--border-glow); font-size: 13.5px;
+}
+
+.action-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn {
+  padding: 8px 14px; border-radius: 8px; font-size: 13px; color: var(--text);
+  background: rgba(255,255,255,0.04); border: 1px solid var(--border);
+  transition: all 0.18s;
+}
+.chip-btn:hover { border-color: var(--cyan); background: var(--cyan-soft); color: #fff; }
+.chip-primary {
+  margin-left: auto; padding: 8px 18px; border-radius: 8px;
+  background: var(--cyan); color: #051613; font-weight: 600; font-size: 13.5px;
+}
+
+/* 右上：共鸣度与章节推进 */
+.meter-num {
+  font-family: var(--font-mono); font-size: 38px; font-weight: 700; color: var(--cyan); line-height: 1.1;
+  margin: 6px 0 8px;
+}
+.meter-bar-track {
+  height: 8px; border-radius: 999px; background: rgba(255,255,255,0.07); overflow: hidden; margin-bottom: 14px;
+}
+.meter-bar-fill {
+  height: 100%; width: 68%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--cyan), var(--amber));
+  transition: width 0.35s ease;
+}
+.chapter-list { display: flex; flex-direction: column; gap: 8px; }
+.ch-row {
+  display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--text-dim);
+  padding: 7px 10px; border-radius: 8px; background: var(--bento-inner);
+}
+.ch-row.now { color: var(--text); border: 1px solid var(--border-glow); }
+.ch-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); flex-shrink: 0; }
+.ch-row.now .ch-dot { background: var(--cyan); }
+
+/* 右下：环境音律与世界书 */
+.wave-bars {
+  display: flex; align-items: flex-end; gap: 6px; height: 48px; margin: 10px 0 14px;
+}
+.wave-bars span {
+  flex: 1; border-radius: 4px;
+  background: linear-gradient(180deg, var(--cyan), rgba(0, 209, 178, 0.25));
+}
+.lore-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+.lore-tag {
+  padding: 5px 11px; border-radius: 6px; font-size: 12.5px; color: var(--amber);
+  background: var(--amber-soft); border: 1px solid rgba(245, 158, 11, 0.28);
+}
+
+/* 底部通栏：9 位角色矩阵切换 */
+.roster-tile { margin-top: 16px; }
+.roster-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+.roster-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.rtab {
+  padding: 5px 12px; border-radius: 999px; font-size: 13px; color: var(--text-dim);
+  border: 1px solid var(--border);
+}
+.rtab.active { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-soft); }
+
+.roster-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 12px;
+}
+.char-cell {
+  display: flex; align-items: center; gap: 12px; padding: 10px; border-radius: 12px;
+  background: var(--bento-inner); border: 1px solid var(--border); text-align: left;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.char-cell:hover { border-color: rgba(255,255,255,0.24); transform: translateY(-2px); }
+.char-cell.active { border-color: var(--cyan); background: rgba(0, 209, 178, 0.08); }
+.char-cell canvas { width: 48px; height: 64px; border-radius: 8px; flex-shrink: 0; object-fit: cover; }
+.char-cell-name { font-size: 14.5px; font-weight: 600; }
+.char-cell-role { font-size: 12.5px; color: var(--text-dim); }
+
+.foot-note {
+  max-width: 1280px; margin: 0 auto; padding: 0 32px 36px;
+  display: flex; justify-content: space-between; font-size: 12.5px; color: var(--text-dim);
+}
+
+@media (max-width: 960px) {
+  .bento-grid { grid-template-columns: 1fr; }
+  .tile-theater { grid-row: auto; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 14px 16px; }
+  .top-nav { display: none; }
+  .bento-wrap { padding: 0 16px 40px; }
+  .char-banner-badges { display: none; }
+  .roster-grid { grid-template-columns: repeat(2, 1fr); }
+  .foot-note { padding: 0 16px 28px; flex-direction: column; gap: 6px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <img src="../public/pixel-tavern/brand/icon-64.png" alt="EchoCraft">
+    <span>幻境回声 · EchoCraft</span>
+  </div>
+  <nav class="top-nav">
+    <button class="active">剧场工坊</button>
+    <button>收藏架</button>
+    <button>创作者</button>
+    <button>纪要</button>
+  </nav>
+  <button class="top-cta">偏好与 API</button>
+</header>
+
+<section class="hero-head">
+  <div class="hero-pill"><i></i><span>V2.4 原型 · 9 位原创角色实时共鸣</span></div>
+  <h1 class="hero-title">推开门，立刻走进他们的故事里</h1>
+  <p class="hero-sub">点击下方任意角色切换舞台，无需跳转即可试听开场白、查阅世界书与剧情分支。</p>
+</section>
+
+<main class="bento-wrap">
+  <div class="bento-grid">
+    <!-- 左大格：实时剧场对话台 -->
+    <div class="tile tile-theater">
+      <div>
+        <div class="char-banner">
+          <canvas id="bento-avatar" width="136" height="180"></canvas>
+          <div class="char-banner-info">
+            <h2 id="bento-name">白澈</h2>
+            <p id="bento-role">雨港灯夫</p>
+          </div>
+          <div class="char-banner-badges">
+            <span class="badge-mono" id="bento-cat">奇幻传说</span>
+            <span class="badge-mono" id="bento-lore-cnt">3 条设定</span>
+          </div>
+        </div>
+
+        <div class="chat-preview" id="chat-preview">
+          <div class="msg-bubble" id="bento-greeting"></div>
+        </div>
+      </div>
+
+      <div class="action-chips">
+        <div id="bento-options" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        <button class="chip-primary" id="btn-bento-go">进入完整剧场</button>
+      </div>
+    </div>
+
+    <!-- 右上：共鸣与章节 -->
+    <div class="tile">
+      <div class="tile-head">
+        <span class="tile-title">共鸣进度与剧情章节</span>
+        <span class="tile-sub" id="bento-ch-count">3 幕</span>
+      </div>
+      <div class="meter-num" id="bento-favor">68%</div>
+      <div class="meter-bar-track"><div class="meter-bar-fill" id="bento-bar"></div></div>
+      <div class="chapter-list" id="bento-chapters"></div>
+    </div>
+
+    <!-- 右下：环境音律与世界书 -->
+    <div class="tile">
+      <div class="tile-head">
+        <span class="tile-title">环境音律与世界书关键词</span>
+        <span class="tile-sub" id="bento-ambient-name">雨夜琴韵</span>
+      </div>
+      <div class="wave-bars">
+        <span style="height:28%"></span><span style="height:64%"></span><span style="height:45%"></span>
+        <span style="height:88%"></span><span style="height:52%"></span><span style="height:94%"></span>
+        <span style="height:60%"></span><span style="height:36%"></span><span style="height:76%"></span>
+        <span style="height:48%"></span><span style="height:70%"></span><span style="height:32%"></span>
+      </div>
+      <div class="lore-tags" id="bento-lores"></div>
+    </div>
+  </div>
+
+  <!-- 底部通栏：全角色 Bento 矩阵 -->
+  <div class="tile roster-tile">
+    <div class="roster-head">
+      <div>
+        <div class="tile-title">切换角色档案</div>
+        <div class="tile-sub">按世界观筛选，点击即刻更新上方剧场舞台</div>
+      </div>
+      <div class="roster-tabs" id="roster-tabs"></div>
+    </div>
+    <div class="roster-grid" id="roster-grid"></div>
+  </div>
+</main>
+
+<footer class="foot-note">
+  <span>幻境回声 · EchoCraft（方向三：星轨 Bento 互动工坊）</span>
+  <span>支持本地剧本兜底与自定义大模型 API 接入</span>
+</footer>
+
+<script src="../public/pixel-tavern/cards.js"></script>
+<script src="../public/pixel-tavern/portrait-painter.js"></script>
+<script src="../public/pixel-tavern/avatars.js"></script>
+<script>
+(function() {
+  const chars = window.PT_CARD_CHARACTERS || [];
+  const CATS = { all: '全部', fantasy: '奇幻', neon: '霓虹', history: '古风', mystery: '思辨', quiet: '日常', odyssey: '星海' };
+  const AMBIENTS = ['篝火微光', '雨夜琴韵', '霓虹脉冲', '古刹钟鸣', '深空电波', '午后茶歇', '海风灯塔'];
+  let curCat = 'all';
+  let activeId = chars[0]?.id || 'card-baiche';
+
+  function fmt(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/（([^）]+)）/g, '<span class="act">（$1）</span>')
+      .replace(/「([^」]+)」/g, '<span class="talk">「$1」</span>');
+  }
+
+  function renderActive(c) {
+    if (!c) return;
+    if (window.PTAvatar) {
+      PTAvatar.draw(document.getElementById('bento-avatar'), c);
+    }
+    document.getElementById('bento-name').textContent = c.name;
+    document.getElementById('bento-role').textContent = c.title;
+    document.getElementById('bento-cat').textContent = CATS[c.category] || c.category;
+    document.getElementById('bento-lore-cnt').textContent = ((c.lore && c.lore.length) || 0) + ' 条设定';
+    document.getElementById('bento-ambient-name').textContent = AMBIENTS[c.ambient || 0] || '环境音';
+
+    const preview = document.getElementById('chat-preview');
+    preview.innerHTML = `<div class="msg-bubble">${fmt(c.greeting || '')}</div>`;
+
+    const optsBox = document.getElementById('bento-options');
+    optsBox.innerHTML = '';
+    const ops = (c.script && c.script.options) || ['继续和 ta 聊聊这件事', '询问背景故事'];
+    ops.slice(0, 2).forEach(op => {
+      const btn = document.createElement('button');
+      btn.className = 'chip-btn';
+      btn.textContent = op;
+      btn.onclick = () => {
+        const u = document.createElement('div');
+        u.className = 'msg-user';
+        u.textContent = op;
+        preview.appendChild(u);
+        const fb = (c.script && c.script.fallbacks && c.script.fallbacks[0]) || '……';
+        const r = document.createElement('div');
+        r.className = 'msg-bubble';
+        r.innerHTML = fmt(fb);
+        preview.appendChild(r);
+        document.getElementById('bento-favor').textContent = '74%';
+        document.getElementById('bento-bar').style.width = '74%';
+      };
+      optsBox.appendChild(btn);
+    });
+
+    const chapters = (c.script && c.script.chapters) || [{ at: 0, text: (c.script && c.script.track) || '初遇开启' }];
+    document.getElementById('bento-ch-count').textContent = chapters.length + ' 幕';
+    const chBox = document.getElementById('bento-chapters');
+    chBox.innerHTML = '';
+    chapters.slice(0, 3).forEach((ch, idx) => {
+      const row = document.createElement('div');
+      row.className = 'ch-row' + (idx === 0 ? ' now' : '');
+      row.innerHTML = `<span class="ch-dot"></span><span>${ch.text}</span>`;
+      chBox.appendChild(row);
+    });
+
+    const loreBox = document.getElementById('bento-lores');
+    loreBox.innerHTML = '';
+    (c.lore || []).forEach(l => {
+      const tag = document.createElement('span');
+      tag.className = 'lore-tag';
+      tag.textContent = l.title;
+      loreBox.appendChild(tag);
+    });
+  }
+
+  function renderTabs() {
+    const box = document.getElementById('roster-tabs');
+    box.innerHTML = '';
+    Object.keys(CATS).forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'rtab' + (k === curCat ? ' active' : '');
+      b.textContent = CATS[k];
+      b.onclick = () => { curCat = k; renderTabs(); renderRoster(); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderRoster() {
+    const grid = document.getElementById('roster-grid');
+    grid.innerHTML = '';
+    const list = curCat === 'all' ? chars : chars.filter(c => c.category === curCat);
+    list.forEach(c => {
+      const cell = document.createElement('button');
+      cell.className = 'char-cell' + (c.id === activeId ? ' active' : '');
+      cell.innerHTML = `
+        <canvas width="96" height="128"></canvas>
+        <div>
+          <div class="char-cell-name">${c.name}</div>
+          <div class="char-cell-role">${c.title}</div>
+        </div>
+      `;
+      if (window.PTAvatar) {
+        PTAvatar.draw(cell.querySelector('canvas'), c);
+      }
+      cell.onclick = () => {
+        activeId = c.id;
+        renderActive(c);
+        renderRoster();
+      };
+      grid.appendChild(cell);
+    });
+  }
+
+  document.getElementById('btn-bento-go').onclick = () => {
+    const c = chars.find(x => x.id === activeId);
+    alert(`进入「${c ? c.name : ''}」完整对话剧场（原型预览）`);
+  };
+
+  renderTabs();
+  renderRoster();
+  renderActive(chars.find(c => c.id === activeId) || chars[0]);
+})();
+</script>
+</body>
+</html>

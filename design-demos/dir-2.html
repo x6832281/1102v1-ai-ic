@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>幻境回声 · 东方人物志 (Direction 2)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<style>
+:root {
+  --paper: #f4efe6;
+  --paper-deep: #eae2d3;
+  --ink: #181715;
+  --ink-dim: #5c574f;
+  --vermilion: #b83b2a;
+  --indigo: #2c4c5b;
+  --line: rgba(24, 23, 21, 0.16);
+  --line-dark: rgba(24, 23, 21, 0.72);
+  --font-serif: "Noto Serif SC", "Songti SC", serif;
+  --font-sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  background: var(--paper); color: var(--ink);
+  font-family: var(--font-sans); font-size: 15px; line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+
+/* 书眉导航 */
+.book-header {
+  max-width: 1280px; margin: 0 auto; padding: 22px 48px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1.5px solid var(--ink);
+}
+.book-brand { display: flex; align-items: center; gap: 12px; }
+.seal-mark {
+  width: 30px; height: 30px; background: var(--vermilion); color: #fbf8f1;
+  font-family: var(--font-serif); font-weight: 900; font-size: 16px;
+  display: flex; align-items: center; justify-content: center; border-radius: 2px;
+}
+.book-title-main { font-family: var(--font-serif); font-size: 20px; font-weight: 900; letter-spacing: 0.08em; }
+.book-nav { display: flex; gap: 28px; font-size: 14px; color: var(--ink-dim); }
+.book-nav button.active, .book-nav button:hover { color: var(--ink); font-weight: 600; }
+.book-actions { display: flex; gap: 10px; }
+.btn-ink-outline {
+  padding: 7px 16px; border: 1px solid var(--ink); font-size: 13px; transition: background 0.2s, color 0.2s;
+}
+.btn-ink-outline:hover { background: var(--ink); color: var(--paper); }
+
+/* 首屏：三段式书衣构图（左画框 / 中竖排题名 / 右人物手札） */
+.hero-spread {
+  max-width: 1280px; margin: 0 auto; padding: 48px 48px 56px;
+  display: grid; grid-template-columns: 380px 104px 1fr; gap: 36px; align-items: stretch;
+  border-bottom: 1px solid var(--line-dark);
+}
+.framed-portrait {
+  position: relative; padding: 12px; background: #fbf8f2;
+  border: 1px solid var(--ink);
+  box-shadow: 6px 6px 0 rgba(24, 23, 21, 0.08);
+}
+.framed-portrait-inner {
+  border: 1px solid var(--line); aspect-ratio: 3 / 4; overflow: hidden; background: #14171f;
+}
+.framed-portrait-inner canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.framed-foot {
+  display: flex; justify-content: space-between; align-items: center;
+  padding-top: 10px; font-size: 12.5px; color: var(--ink-dim); font-family: var(--font-serif);
+}
+
+/* 中栏：竖排大标题与题签 */
+.vertical-spine {
+  display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+  border-left: 1px solid var(--line); border-right: 1px solid var(--line);
+  padding: 12px 0;
+}
+.vertical-name {
+  writing-mode: vertical-rl; font-family: var(--font-serif);
+  font-size: 46px; font-weight: 900; letter-spacing: 0.16em; line-height: 1.1;
+}
+.vertical-role {
+  writing-mode: vertical-rl; font-family: var(--font-serif);
+  font-size: 15px; color: var(--indigo); letter-spacing: 0.18em; margin-top: 16px;
+}
+.spine-seal {
+  padding: 6px 4px; border: 1.5px solid var(--vermilion); color: var(--vermilion);
+  font-family: var(--font-serif); font-size: 12px; font-weight: 700; writing-mode: vertical-rl;
+  letter-spacing: 0.15em;
+}
+
+/* 右栏：分项档案与开场白 */
+.dossier-col { display: flex; flex-direction: column; justify-content: space-between; padding: 6px 0; }
+.dossier-block { margin-bottom: 20px; }
+.dossier-label {
+  font-size: 12.5px; font-weight: 700; color: var(--vermilion);
+  letter-spacing: 0.08em; margin-bottom: 6px;
+}
+.dossier-quote {
+  font-family: var(--font-serif); font-size: 17px; line-height: 1.9; color: var(--ink);
+  padding: 16px 20px; background: var(--paper-deep); border-left: 2.5px solid var(--ink);
+}
+.dossier-quote .act { color: var(--ink-dim); font-size: 15px; }
+.dossier-quote .talk { color: var(--ink); font-weight: 600; }
+.dossier-lore-grid {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 12px;
+}
+.lore-note {
+  padding: 12px 14px; border-top: 1px solid var(--line-dark);
+}
+.lore-note h4 { font-family: var(--font-serif); font-size: 14.5px; font-weight: 700; margin-bottom: 4px; }
+.lore-note p { font-size: 13px; color: var(--ink-dim); line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.dossier-cta { display: flex; gap: 14px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+.btn-vermilion {
+  padding: 12px 26px; background: var(--vermilion); color: #fbf8f1;
+  font-family: var(--font-serif); font-size: 15px; font-weight: 700; letter-spacing: 0.06em;
+}
+.btn-vermilion:hover { filter: brightness(0.92); }
+.btn-paper {
+  padding: 11px 20px; border: 1px solid var(--ink); font-size: 14px; color: var(--ink);
+}
+.btn-paper:hover { background: var(--paper-deep); }
+
+/* 下方：人物手札画廊 */
+.gallery-section { max-width: 1280px; margin: 0 auto; padding: 44px 48px 72px; }
+.gallery-bar {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+  gap: 16px; margin-bottom: 28px;
+}
+.gallery-heading { font-family: var(--font-serif); font-size: 22px; font-weight: 900; letter-spacing: 0.06em; }
+.cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-btn {
+  padding: 6px 14px; border: 1px solid var(--line); font-size: 13px; color: var(--ink-dim);
+}
+.cat-btn.active { border-color: var(--ink); background: var(--ink); color: var(--paper); }
+
+.folio-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px;
+}
+.folio-card {
+  display: grid; grid-template-columns: 112px 1fr; gap: 16px; text-align: left;
+  padding: 16px; background: #fbf8f2; border: 1px solid var(--line);
+  transition: border-color 0.2s, transform 0.2s;
+}
+.folio-card:hover { border-color: var(--ink); transform: translateY(-3px); }
+.folio-card.active { border: 1.5px solid var(--vermilion); background: #fffdf8; }
+.folio-thumb { aspect-ratio: 3 / 4; background: #14171f; overflow: hidden; border: 1px solid var(--line); }
+.folio-thumb canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.folio-info { display: flex; flex-direction: column; justify-content: space-between; }
+.folio-cat { font-size: 12px; color: var(--vermilion); font-weight: 700; margin-bottom: 2px; }
+.folio-name { font-family: var(--font-serif); font-size: 19px; font-weight: 900; }
+.folio-role { font-size: 13px; color: var(--indigo); margin-bottom: 8px; }
+.folio-desc {
+  font-size: 13px; color: var(--ink-dim); line-height: 1.55;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+.book-footer {
+  max-width: 1280px; margin: 0 auto; padding: 24px 48px 40px;
+  border-top: 1.5px solid var(--ink);
+  display: flex; justify-content: space-between; font-size: 13px; color: var(--ink-dim);
+}
+
+@media (max-width: 1024px) {
+  .hero-spread { grid-template-columns: 300px 1fr; }
+  .vertical-spine { display: none; }
+  .folio-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 720px) {
+  .book-header { padding: 16px 18px; }
+  .book-nav { display: none; }
+  .hero-spread { grid-template-columns: 1fr; padding: 24px 18px 36px; gap: 24px; }
+  .framed-portrait { max-width: 280px; margin: 0 auto; width: 100%; }
+  .dossier-lore-grid { grid-template-columns: 1fr; }
+  .gallery-section { padding: 28px 18px 48px; }
+  .folio-grid { grid-template-columns: 1fr; gap: 16px; }
+  .book-footer { padding: 20px 18px; flex-direction: column; gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<header class="book-header">
+  <div class="book-brand">
+    <div class="seal-mark">回</div>
+    <span class="book-title-main">幻境回声 · 人物志</span>
+  </div>
+  <nav class="book-nav">
+    <button class="active">人物档案</button>
+    <button>收藏书架</button>
+    <button>创作者工坊</button>
+    <button>纪要</button>
+  </nav>
+  <div class="book-actions">
+    <button class="btn-ink-outline">经典核心</button>
+    <button class="btn-ink-outline">偏好设置</button>
+  </div>
+</header>
+
+<section class="hero-spread">
+  <div class="framed-portrait">
+    <div class="framed-portrait-inner">
+      <canvas id="hero-canvas" width="360" height="480"></canvas>
+    </div>
+    <div class="framed-foot">
+      <span id="hero-cat-foot">奇幻传说</span>
+      <span id="hero-seed-foot">藏本卷七十一</span>
+    </div>
+  </div>
+
+  <div class="vertical-spine">
+    <div>
+      <div class="vertical-name" id="spine-name">白澈</div>
+      <div class="vertical-role" id="spine-role">雨港灯夫</div>
+    </div>
+    <div class="spine-seal" id="spine-seal">奇幻卷</div>
+  </div>
+
+  <div class="dossier-col">
+    <div>
+      <div class="dossier-block">
+        <div class="dossier-label">初遇对白</div>
+        <div class="dossier-quote" id="hero-greeting"></div>
+      </div>
+      <div class="dossier-block">
+        <div class="dossier-label">世界书旁注</div>
+        <div class="dossier-lore-grid" id="hero-lore-grid"></div>
+      </div>
+    </div>
+    <div class="dossier-cta">
+      <button class="btn-vermilion" id="btn-start">展卷入戏</button>
+      <button class="btn-paper" id="btn-switch-alt">换一折开场</button>
+    </div>
+  </div>
+</section>
+
+<section class="gallery-section">
+  <div class="gallery-bar">
+    <h2 class="gallery-heading">九卷人物手札</h2>
+    <div class="cat-pills" id="cat-pills"></div>
+  </div>
+  <div class="folio-grid" id="folio-grid"></div>
+</section>
+
+<footer class="book-footer">
+  <span>幻境回声 · EchoCraft 东方人物志（方向二：宣纸书衣画廊）</span>
+  <span>共收九位原创角色档案 · AI 辅助叙事生成</span>
+</footer>
+
+<script src="../public/pixel-tavern/cards.js"></script>
+<script src="../public/pixel-tavern/portrait-painter.js"></script>
+<script src="../public/pixel-tavern/avatars.js"></script>
+<script>
+(function() {
+  const chars = window.PT_CARD_CHARACTERS || [];
+  const CAT_NAMES = {
+    all: '全卷', fantasy: '奇幻传说', neon: '霓虹异能',
+    history: '古风宫廷', mystery: '校园思辨', quiet: '日常温柔', odyssey: '星海漫游'
+  };
+  let curCat = 'all';
+  let activeId = chars[0]?.id || 'card-baiche';
+  let altIdx = 0;
+
+  function fmt(s) {
+    return s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/（([^）]+)）/g, '<span class="act">（$1）</span>')
+      .replace(/「([^」]+)」/g, '<span class="talk">「$1」</span>');
+  }
+
+  function renderHero(c) {
+    if (!c) return;
+    if (window.PTAvatar) {
+      PTAvatar.draw(document.getElementById('hero-canvas'), c);
+    }
+    document.getElementById('spine-name').textContent = c.name;
+    document.getElementById('spine-role').textContent = c.title;
+    document.getElementById('spine-seal').textContent = (CAT_NAMES[c.category] || '人物').slice(0, 2) + '卷';
+    document.getElementById('hero-cat-foot').textContent = CAT_NAMES[c.category] || c.category;
+    document.getElementById('hero-seed-foot').textContent = '档案 #' + (c.seed || 10);
+
+    const alts = (c.alts && c.alts.length) ? c.alts : [c.greeting];
+    document.getElementById('hero-greeting').innerHTML = fmt(alts[altIdx % alts.length] || '');
+
+    const loreGrid = document.getElementById('hero-lore-grid');
+    loreGrid.innerHTML = '';
+    (c.lore || []).slice(0, 2).forEach(l => {
+      const div = document.createElement('div');
+      div.className = 'lore-note';
+      div.innerHTML = `<h4>${l.title}</h4><p>${l.text}</p>`;
+      loreGrid.appendChild(div);
+    });
+  }
+
+  function renderCats() {
+    const box = document.getElementById('cat-pills');
+    box.innerHTML = '';
+    Object.keys(CAT_NAMES).forEach(k => {
+      const b = document.createElement('button');
+      b.className = 'cat-btn' + (k === curCat ? ' active' : '');
+      b.textContent = CAT_NAMES[k];
+      b.onclick = () => { curCat = k; renderCats(); renderFolios(); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderFolios() {
+    const grid = document.getElementById('folio-grid');
+    grid.innerHTML = '';
+    const list = curCat === 'all' ? chars : chars.filter(c => c.category === curCat);
+    list.forEach(c => {
+      const el = document.createElement('button');
+      el.className = 'folio-card' + (c.id === activeId ? ' active' : '');
+      el.innerHTML = `
+        <div class="folio-thumb"><canvas width="180" height="240"></canvas></div>
+        <div class="folio-info">
+          <div>
+            <div class="folio-cat">${CAT_NAMES[c.category] || c.category}</div>
+            <div class="folio-name">${c.name}</div>
+            <div class="folio-role">${c.title}</div>
+          </div>
+          <div class="folio-desc">${(c.greeting || '').replace(/[（）「」]/g, '')}</div>
+        </div>
+      `;
+      if (window.PTAvatar) {
+        PTAvatar.draw(el.querySelector('canvas'), c);
+      }
+      el.onclick = () => {
+        activeId = c.id; altIdx = 0;
+        renderHero(c); renderFolios();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      grid.appendChild(el);
+    });
+  }
+
+  document.getElementById('btn-switch-alt').onclick = () => {
+    altIdx++;
+    renderHero(chars.find(c => c.id === activeId));
+  };
+  document.getElementById('btn-start').onclick = () => {
+    const c = chars.find(x => x.id === activeId);
+    alert(`已展卷「${c ? c.name : ''}」，即将进入对话（原型预览）`);
+  };
+
+  renderCats();
+  renderFolios();
+  renderHero(chars.find(c => c.id === activeId) || chars[0]);
+})();
+</script>
+</body>
+</html>

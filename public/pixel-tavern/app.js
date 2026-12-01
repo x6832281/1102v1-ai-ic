@@ -95,6 +95,7 @@ function switchView(name) {
     document.body.dataset.activeView = name;
     $$('.view').forEach(v => v.classList.toggle('hidden', v.dataset.view !== name));
     $$('#side-nav .side-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+    $$('#top-nav .top-nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
     $$('.mob-nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === name));
     /* 部分视图在进入时刷新 */
     if (name === 'shelf') {
@@ -495,6 +496,9 @@ function bindEvents() {
         switchView(b.dataset.view);
         closeDrawer();
     }));
+    $$('#top-nav .top-nav-item').forEach(b => b.addEventListener('click', () => {
+        switchView(b.dataset.view);
+    }));
     $$('.mob-nav-item').forEach(b => b.addEventListener('click', () => {
         switchView(b.dataset.view);
     }));
@@ -807,7 +811,6 @@ function boot() {
                 }
                 if (!store.get('welcomed', false)) {
                     store.set('welcomed', true);
-                    openModal('modal-welcome');
                 }
             }, 180);
         }
