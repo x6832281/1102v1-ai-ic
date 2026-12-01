@@ -62,3 +62,7 @@ test-results/
 
 # ZCode Sites 预览发布工作目录
 .zcode-site/
+
+# 原始高体积角色头像原图（已优化为 WebP 部署）
+public/pixel-tavern/portraits/女生角色头像/
+public/pixel-tavern/portraits/男生角色头像/

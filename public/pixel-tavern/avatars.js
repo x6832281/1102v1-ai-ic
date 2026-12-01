@@ -58,6 +58,40 @@ function mixHex(a, b, t) {
 /* ---------- 角色肖像引擎：琉璃像馆清晰绘制（共享引擎 portrait-painter.js） ---------- */
 const PTAvatar = (() => {
     const dataUrlCache = new Map();
+    const imgCache = new Map();
+    const BUILTIN_PORTRAITS = new Set([
+        'card-baiche',
+        'card-default-seraphina',
+        'card-dianguang',
+        'card-guxingci',
+        'card-jiangwanyin',
+        'card-luoqingxian',
+        'card-sunianan',
+        'card-vila',
+        'card-wenruan',
+    ]);
+
+    function getPortraitUrl(char) {
+        if (!char) return null;
+        if (char.portraitUrl) return char.portraitUrl;
+        if (char.id && BUILTIN_PORTRAITS.has(char.id)) {
+            return `/pixel-tavern/portraits/${char.id}.webp`;
+        }
+        return null;
+    }
+
+    function drawImageCover(ctx, img, W, H) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return;
+        const scale = Math.max(W / iw, H / ih);
+        const sw = W / scale;
+        const sh = H / scale;
+        const sx = (iw - sw) * 0.5;
+        const sy = Math.max(0, (ih - sh) * 0.25);
+        ctx.clearRect(0, 0, W, H);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, W, H);
+    }
 
     function drawToCanvas(canvas, char, options = {}) {
         const ctx = canvas.getContext('2d');
@@ -82,9 +116,31 @@ const PTAvatar = (() => {
             ctx.textBaseline = 'middle';
             ctx.fillText((char.name || '·').slice(0, 1), W / 2, H / 2);
         }
+
+        const url = getPortraitUrl(char);
+        if (!url) return;
+        const reqId = (char.id || '') + '@' + url;
+        canvas.dataset.portraitReq = reqId;
+        const cached = imgCache.get(url);
+        if (cached && cached.complete && cached.naturalWidth > 0) {
+            drawImageCover(ctx, cached, W, H);
+            return;
+        }
+        const pic = cached || new Image();
+        pic.onload = () => {
+            if (canvas.dataset.portraitReq === reqId) {
+                drawImageCover(ctx, pic, canvas.width, canvas.height);
+            }
+        };
+        if (!cached) {
+            pic.src = url;
+            imgCache.set(url, pic);
+        }
     }
 
     function toDataURL(char, size = 64, height) {
+        const url = getPortraitUrl(char);
+        if (url) return url;
         const h = height || size;
         const key = (char.id || char.name || 'custom') + '_' + size + 'x' + h + '_' + (char.seed || 0);
         if (dataUrlCache.has(key)) return dataUrlCache.get(key);
@@ -92,9 +148,9 @@ const PTAvatar = (() => {
         canvas.width = size;
         canvas.height = h;
         drawToCanvas(canvas, char);
-        const url = canvas.toDataURL('image/png');
-        dataUrlCache.set(key, url);
-        return url;
+        const dataUrl = canvas.toDataURL('image/png');
+        dataUrlCache.set(key, dataUrl);
+        return dataUrl;
     }
 
     function clearCache() {
@@ -105,6 +161,7 @@ const PTAvatar = (() => {
         draw: drawToCanvas,
         drawToCanvas,
         toDataURL,
+        getPortraitUrl,
         clearCache,
     };
 })();

@@ -1188,6 +1188,7 @@ body:has(.view[data-view="chat"]:not(.hidden)) #tavern-ticker {
     height: 100%;
     display: block;
     object-fit: cover;
+    object-position: center 22%;
     transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -1561,6 +1562,8 @@ body:has(.view[data-view="chat"]:not(.hidden)) #tavern-ticker {
     border: 1px solid var(--line);
     flex-shrink: 0;
     margin-top: 2px;
+    object-fit: cover;
+    object-position: center 22%;
 }
 
 .msg.user {
@@ -1649,6 +1652,8 @@ body:has(.view[data-view="chat"]:not(.hidden)) #tavern-ticker {
     border-radius: 6px;
     flex-shrink: 0;
     border: 1px solid var(--line);
+    object-fit: cover;
+    object-position: center 22%;
 }
 
 .hist-avatar.fallback {
