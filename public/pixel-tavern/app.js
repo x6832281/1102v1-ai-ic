@@ -21,7 +21,7 @@ const store = {
 
 const state = {
     view: 'market',
-    settings: Object.assign({ volume: 40, tts: false, typewriter: true, immersive: true, accent: 'echo', chatFont: 'm', skin: 'clean', aiEnabled: true, aiApi: { base: '', key: '', model: '' } }, store.get('settings', {})),
+    settings: Object.assign({ volume: 40, tts: false, typewriter: true, immersive: true, accent: 'echo', chatFont: 'm', skin: 'clean', scene: 'echo', sceneAutoPlay: true, audioTrack: null, audioLocked: false, aiEnabled: true, aiApi: { base: '', key: '', model: '' } }, store.get('settings', {})),
     favs: store.get('favs', []),
     history: store.get('history', []),
     custom: store.get('custom_cards', []),
@@ -55,11 +55,16 @@ function openModal(id) {
     $('#overlay').classList.remove('hidden');
     $$('.modal-window').forEach(m => m.classList.add('hidden'));
     if (id) {
-        $('#' + id).classList.remove('hidden');
-        /* 焦点入弹窗：优先主按钮，其次关闭钮 */
         const w = $('#' + id);
-        const target = w.querySelector('.px-btn.gold') || w.querySelector('.px-btn') || w;
-        if (target.focus) target.focus();
+        w.classList.remove('hidden');
+        const scrollBox = w.querySelector('.detail-body');
+        if (scrollBox) scrollBox.scrollTop = 0;
+        /* 焦点入弹窗（preventScroll 防止浏览器把长档案底部的按钮滚入视野而截断顶部简介） */
+        const target = w.querySelector('.modal-close') || w.querySelector('.px-btn.gold') || w.querySelector('.px-btn') || w;
+        if (target.focus) {
+            try { target.focus({ preventScroll: true }); } catch { target.focus(); }
+        }
+        if (scrollBox) scrollBox.scrollTop = 0;
     }
 }
 function closeModal() {
@@ -441,9 +446,175 @@ function renderAIStatus() {
 /* 同步迷你播放器按钮/动画状态 */
 function syncMiniPlayBtn() {
     const playing = PTJukebox.playing;
-    $('#btn-mini-play').textContent = playing ? '❚❚' : '▶';
+    const tr = PTJukebox.current;
+    const miniPlay = $('#btn-mini-play');
+    if (miniPlay) miniPlay.textContent = playing ? '❚❚' : '▶';
     const eq = document.getElementById('mini-eq');
     if (eq) eq.classList.toggle('on', playing);
+    const pill = $('#btn-scene-pill');
+    if (pill) pill.classList.toggle('playing', playing);
+    const spPlay = $('#btn-scene-play');
+    if (spPlay) {
+        spPlay.textContent = playing ? '❚❚ 暂停音律' : '▶ 播放音律';
+        spPlay.classList.toggle('playing', playing);
+    }
+    const nowTrack = $('#scene-now-track');
+    const nowMood = $('#scene-now-mood');
+    if (nowTrack && tr) nowTrack.textContent = tr.name;
+    if (nowMood && tr) nowMood.textContent = tr.mood || '环境音律';
+    const miniName = $('#mini-track-name');
+    if (miniName && tr && (!playing || miniName.textContent === '未播放')) {
+        miniName.textContent = tr.name;
+    } else if (miniName && tr && playing) {
+        miniName.textContent = tr.name;
+    }
+    $$('.audio-chip').forEach(ch => ch.classList.toggle('active', Number(ch.dataset.trackIdx) === PTJukebox.index));
+}
+
+function applyScene(sceneId, opts = {}) {
+    const scenes = (window.PTJukebox && PTJukebox.SCENES) || [];
+    const scene = scenes.find(s => s.id === sceneId) || scenes[0];
+    if (!scene) return;
+    state.settings.scene = scene.id;
+    const bg = document.getElementById('scene-backdrop');
+    if (bg) {
+        bg.style.backgroundImage = `url('${scene.image}')`;
+        bg.style.setProperty('--scene-veil', scene.veil);
+        bg.style.setProperty('--scene-tint', scene.tint);
+    }
+    document.body.dataset.scene = scene.id;
+    const pillName = $('#scene-pill-name');
+    const pillDot = $('#scene-pill-dot');
+    if (pillName) pillName.textContent = scene.title;
+    if (pillDot) pillDot.style.backgroundImage = `url('${scene.image}')`;
+    $$('.scene-card').forEach(c => c.classList.toggle('active', c.dataset.sceneId === scene.id));
+
+    if (opts.syncAudio !== false && window.PTJukebox) {
+        if (opts.userInitiated) {
+            state.settings.audioLocked = false;
+            state.settings.audioTrack = scene.trackIdx;
+            saveSettings();
+            PTJukebox.select(scene.trackIdx, state.settings.sceneAutoPlay !== false);
+        } else {
+            const initIdx = (state.settings.audioLocked && Number.isInteger(state.settings.audioTrack))
+                ? state.settings.audioTrack
+                : scene.trackIdx;
+            PTJukebox.select(initIdx, false);
+        }
+    } else if (opts.userInitiated) {
+        saveSettings();
+    }
+    syncMiniPlayBtn();
+}
+
+function initSceneStudio() {
+    const scenes = (window.PTJukebox && PTJukebox.SCENES) || [];
+    const tracks = (window.PTJukebox && PTJukebox.TRACKS) || [];
+    if (!scenes.length) return;
+
+    const renderSceneCards = (container) => {
+        if (!container) return;
+        container.innerHTML = scenes.map((s, idx) => {
+            const tr = tracks[s.trackIdx] || {};
+            return `<button type="button" class="scene-card${idx === 0 ? ' is-default' : ''}" data-scene-id="${esc(s.id)}">
+                <img class="scene-thumb" src="${esc(s.image)}" alt="${esc(s.title)}" loading="lazy">
+                <span class="scene-meta">
+                    <span class="scene-title">${esc(s.title)}</span>
+                    <span class="scene-audio-hint">♪ ${esc(tr.label || '环境音律')}</span>
+                </span>
+            </button>`;
+        }).join('');
+        container.querySelectorAll('.scene-card').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const sc = scenes.find(x => x.id === btn.dataset.sceneId);
+                applyScene(btn.dataset.sceneId, { userInitiated: true, syncAudio: true });
+                if (sc) toast(`已切换「${sc.title}」 · 适配音律「${(tracks[sc.trackIdx] || {}).label || ''}」`);
+            });
+        });
+    };
+
+    const renderAudioChips = (container) => {
+        if (!container) return;
+        container.innerHTML = tracks.map((t, idx) =>
+            `<button type="button" class="audio-chip" data-track-idx="${idx}" title="${esc(t.name)}">${esc(t.label || t.name)}</button>`
+        ).join('');
+        container.querySelectorAll('.audio-chip').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.trackIdx);
+                state.settings.audioTrack = idx;
+                state.settings.audioLocked = true;
+                saveSettings();
+                PTJukebox.select(idx, true);
+                toast('正在播放：' + (tracks[idx]?.label || tracks[idx]?.name || '环境音律'));
+            });
+        });
+    };
+
+    renderSceneCards($('#scene-grid'));
+    renderSceneCards($('#settings-scene-grid'));
+    renderAudioChips($('#scene-audio-chips'));
+    renderAudioChips($('#settings-audio-chips'));
+
+    const pop = $('#scene-popover');
+    const pill = $('#btn-scene-pill');
+    const setPopoverOpen = (open) => {
+        if (!pop || !pill) return;
+        pop.classList.toggle('hidden', !open);
+        pill.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    if (pill && pop) {
+        pill.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setPopoverOpen(pop.classList.contains('hidden'));
+        });
+        const closeBtn = $('#btn-scene-close');
+        if (closeBtn) closeBtn.addEventListener('click', () => setPopoverOpen(false));
+        document.addEventListener('click', (e) => {
+            if (!pop.classList.contains('hidden') && !pop.contains(e.target) && !pill.contains(e.target)) {
+                setPopoverOpen(false);
+            }
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !pop.classList.contains('hidden')) setPopoverOpen(false);
+        });
+    }
+
+    const spPlay = $('#btn-scene-play');
+    if (spPlay) spPlay.addEventListener('click', () => PTJukebox.toggle());
+
+    const autoBtn = $('#btn-scene-auto');
+    const syncAutoBtn = () => {
+        if (!autoBtn) return;
+        const on = state.settings.sceneAutoPlay !== false;
+        autoBtn.dataset.on = on ? '1' : '0';
+        autoBtn.textContent = on ? '随景播音 ON' : '随景播音 OFF';
+    };
+    if (autoBtn) {
+        syncAutoBtn();
+        autoBtn.addEventListener('click', () => {
+            state.settings.sceneAutoPlay = state.settings.sceneAutoPlay === false;
+            saveSettings();
+            syncAutoBtn();
+        });
+    }
+
+    const sceneVol = $('#scene-vol');
+    const setVol = $('#set-volume');
+    if (sceneVol) {
+        sceneVol.value = state.settings.volume;
+        sceneVol.addEventListener('input', (e) => {
+            state.settings.volume = Number(e.target.value);
+            if (setVol) setVol.value = state.settings.volume;
+            PTJukebox.setVolume(state.settings.volume / 100);
+            saveSettings();
+        });
+    }
+    if (setVol && sceneVol) {
+        setVol.addEventListener('input', () => { sceneVol.value = setVol.value; });
+    }
+
+    document.addEventListener('pt-jukebox-change', syncMiniPlayBtn);
+    applyScene(state.settings.scene || 'echo', { userInitiated: false, syncAudio: true });
 }
 
 /* 对话页「回到底部」浮动按钮 */
@@ -700,11 +871,17 @@ function bindEvents() {
     });
     $('#btn-mini-next').addEventListener('click', () => {
         const t = PTJukebox.next(1);
+        state.settings.audioTrack = PTJukebox.index;
+        state.settings.audioLocked = true;
+        saveSettings();
         $('#mini-track-name').textContent = t.name;
         if (!PTJukebox.playing) { $('#btn-mini-play').click(); }
     });
     $('#btn-mini-prev').addEventListener('click', () => {
         const t = PTJukebox.next(-1);
+        state.settings.audioTrack = PTJukebox.index;
+        state.settings.audioLocked = true;
+        saveSettings();
         $('#mini-track-name').textContent = t.name;
         if (!PTJukebox.playing) { $('#btn-mini-play').click(); }
     });
@@ -821,6 +998,7 @@ function boot() {
     try { initBuild(); } catch (e) { console.warn(e); }
     try { initImport(); } catch (e) { console.warn(e); }
     try { initSettings(); } catch (e) { console.warn(e); }
+    try { initSceneStudio(); } catch (e) { console.warn(e); }
     try { initExportImport(); } catch (e) { console.warn(e); }
     try { initMarketSearch(); } catch (e) { console.warn(e); }
     try { initChatBottomBtn(); } catch (e) { console.warn(e); }

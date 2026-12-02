@@ -33,9 +33,10 @@
     <link rel="preload" href="/pixel-tavern/portrait-painter.js" as="script">
     <link rel="preload" href="/pixel-tavern/bg-echo.png?v=2200" as="image">
     <link rel="preload" href="/pixel-tavern/fonts/zpix-subset.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/pixel-tavern/style.css?v=2210">
+    <link rel="stylesheet" href="/pixel-tavern/style.css?v=2230">
 </head>
 <body data-skin="clean">
+    <div id="scene-backdrop" aria-hidden="true"></div>
 
     <!-- ===== 启动画面 ===== -->
     <div id="boot">
@@ -69,10 +70,44 @@
         </nav>
         <div class="tb-right">
             <div class="visit-box" title="全域共鸣会话统计">共鸣 <b id="visit-count">…</b></div>
+            <button class="px-btn tb-btn scene-pill" id="btn-scene-pill" type="button" aria-expanded="false" aria-controls="scene-popover" title="切换背景画卷与适配音律">
+                <span class="scene-dot" id="scene-pill-dot"></span>
+                <span class="scene-pill-name" id="scene-pill-name">幻境暗曜</span>
+                <span class="scene-pill-wave" id="scene-pill-wave" aria-hidden="true"><i></i><i></i><i></i></span>
+            </button>
             <button class="px-btn tb-btn head-ghost" id="btn-classic" title="进入经典底层核心（原版 SillyTavern）">经典核心</button>
             <button class="px-btn tb-btn" id="btn-settings-top" title="系统偏好">⚙ 偏好设置</button>
         </div>
     </header>
+
+    <!-- 境声画卷弹出层（背景画卷与适配音律选择） -->
+    <section id="scene-popover" class="hidden" aria-label="背景画卷与适配音律">
+        <div class="sp-head">
+            <div class="sp-title-wrap">
+                <div class="sp-title">境声画卷</div>
+                <div class="sp-sub">选定背景自动适配专属音律，也可独立混搭音频</div>
+            </div>
+            <div class="sp-head-actions">
+                <button class="px-btn tiny toggle" id="btn-scene-auto" data-on="1" type="button" title="切换背景画卷时自动播放对应音律">随景播音 ON</button>
+                <button class="px-btn sq" id="btn-scene-close" type="button" title="关闭面板">✕</button>
+            </div>
+        </div>
+        <div id="scene-grid" class="scene-grid"></div>
+        <div class="scene-audio-bar">
+            <div class="sab-top">
+                <button class="px-btn gold" id="btn-scene-play" type="button">▶ 播放音律</button>
+                <div class="sab-now">
+                    <span class="sab-track" id="scene-now-track">静谧轻音 · Tranquil Light</span>
+                    <span class="sab-mood" id="scene-now-mood">微光舒缓</span>
+                </div>
+                <label class="sab-vol" title="音量">
+                    <span>音量</span>
+                    <input type="range" id="scene-vol" min="0" max="100" value="35">
+                </label>
+            </div>
+            <div id="scene-audio-chips" class="scene-audio-chips"></div>
+        </div>
+    </section>
 
     <!-- 抽屉遮罩（移动端） -->
     <div id="drawer-backdrop" class="hidden"></div>
@@ -265,6 +300,11 @@
                     <h1 class="view-title"><span class="en">PREFERENCES</span>系统偏好</h1>
                 </div>
                 <div id="settings-panel">
+                    <div class="set-row col">
+                        <label>背景画卷与适配音律<span class="set-note-inline">选择背景画卷时将自动切换匹配的背景音频</span></label>
+                        <div id="settings-scene-grid" class="scene-grid compact"></div>
+                        <div id="settings-audio-chips" class="scene-audio-chips"></div>
+                    </div>
                     <div class="set-row">
                         <label>环境音律音量</label>
                         <input type="range" id="set-volume" min="0" max="100" value="35">
@@ -479,9 +519,9 @@
     <script src="/pixel-tavern/data.js?v=2200"></script>
     <script src="/pixel-tavern/portrait-painter.js?v=2200"></script>
     <script src="/pixel-tavern/avatars.js?v=2210"></script>
-    <script src="/pixel-tavern/market.js?v=2200"></script>
-    <script src="/pixel-tavern/jukebox.js?v=2200"></script>
-    <script src="/pixel-tavern/chat.js?v=2200"></script>
-    <script src="/pixel-tavern/app.js?v=2200"></script>
+    <script src="/pixel-tavern/market.js?v=2230"></script>
+    <script src="/pixel-tavern/jukebox.js?v=2230"></script>
+    <script src="/pixel-tavern/chat.js?v=2230"></script>
+    <script src="/pixel-tavern/app.js?v=2230"></script>
 </body>
 </html>

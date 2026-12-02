@@ -171,8 +171,8 @@ function openChat(id, greetOverride) {
     $('#chat-char-name').textContent = c.name;
     $('#chat-char-title').textContent = c.title ? c.title + ' · ' + catName(c.category) : catName(c.category);
     PTAvatar.draw($('#chat-avatar'), c);
-    /* 角色专属环境音律：只切换选中曲目，是否播放仍由用户决定 */
-    if (typeof c.ambient === 'number' && window.PTJukebox && window.PTJukebox.current) {
+    /* 角色专属环境音律：仅在默认场景且未手动锁定音频时随角色切换，不打断用户自选景声 */
+    if (!state.settings.audioLocked && (!state.settings.scene || state.settings.scene === 'echo') && typeof c.ambient === 'number' && window.PTJukebox && window.PTJukebox.current) {
         if (window.PTJukebox.index !== c.ambient) {
             window.PTJukebox.select(c.ambient);
             const mn = document.getElementById('mini-track-name');
@@ -307,14 +307,15 @@ function pushMessage(role, text, opts = {}) {
         body.innerHTML = richText(text);
         finish();
     } else {
-        /* 打字机 */
+        /* 打字机（提速兼顾节奏感，避免长开场白等待过久） */
         let i = 0;
+        const stepBase = text.length > 90 ? 5 : 3;
         const timer = setInterval(() => {
-            i += 1 + Math.floor(Math.random() * 2);
+            i += stepBase + Math.floor(Math.random() * 3);
             body.textContent = text.slice(0, i);
             log.scrollTop = log.scrollHeight;
             if (i >= text.length) { clearInterval(timer); finish(); }
-        }, 28);
+        }, 18);
     }
     if (opts.save && state.chat.session) {
         state.chat.session.messages.push({ role, text, t: Date.now() });

@@ -116,7 +116,9 @@ function makeCardEl(char, opts = {}) {
     const chaptersText = (char.script && char.script.chapters && char.script.chapters.length)
         ? `全 ${char.script.chapters.length} 章`
         : '独立档案';
-    const ambientTag = (typeof char.ambient === 'number') ? '<span class="cc-tag amb">♪ 专属音律</span>' : '';
+    const loreCountTag = (char.lore && char.lore.length)
+        ? `<span class="cc-tag lore">${char.lore.length} 条设定</span>`
+        : '';
     info.innerHTML = `
         <div class="card-name">${highlight(char.name, searchQ)}</div>
         <div class="card-cat">
@@ -125,8 +127,8 @@ function makeCardEl(char, opts = {}) {
             <span class="cc-cat">${esc(catName(char.category))}</span>
         </div>
         <div class="card-meta-bar">
-            ${ambientTag}
             <span class="cc-tag chp">${esc(chaptersText)}</span>
+            ${loreCountTag}
         </div>`;
     cover.appendChild(info); /* 信息层内嵌封面底部（渐变压字） */
     el.appendChild(cover);
@@ -157,7 +159,7 @@ function renderGrid(sel, chars, emptyText) {
 /* 今日剧场舞台（方向一 × 方向三融合）：主舞台渲染与互动 */
 let heroCharId = null;
 let heroAltIdx = 0;
-const HERO_AMBIENTS = ['篝火微光', '雨夜琴韵', '霓虹脉冲', '古刹钟鸣', '深空电波', '午后茶歇', '海风灯塔'];
+const HERO_AMBIENTS = ['静谧轻音', '竹林风声', '水墨禅音', '夜雨诗意', '海岸潮汐', '雪山松风', '梧桐秋韵', '细雨白噪'];
 
 function formatStageRich(str) {
     return esc(str)
@@ -198,7 +200,7 @@ function renderHeroStage(char) {
     const alts = (c.alts && c.alts.length) ? c.alts : [c.greeting];
     const gText = alts[heroAltIdx % alts.length] || c.greeting || '';
     const quoteEl = $('#hero-stage-quote');
-    if (quoteEl) quoteEl.innerHTML = formatStageRich(gText);
+    if (quoteEl) quoteEl.innerHTML = `<span class="hs-quote-clamp">${formatStageRich(gText)}</span>`;
 
     const replyEl = $('#hero-stage-reply');
     if (replyEl) { replyEl.classList.add('hidden'); replyEl.innerHTML = ''; }
@@ -210,6 +212,10 @@ function renderHeroStage(char) {
         const lores = c.lore || [];
         loresBox.classList.toggle('hidden', !lores.length);
         loreDetail.classList.toggle('hidden', !lores.length);
+        const setLoreText = (txt) => {
+            loreDetail.innerHTML = '<span class="hs-lore-clamp"></span>';
+            loreDetail.firstElementChild.textContent = txt || '';
+        };
         lores.forEach((item, idx) => {
             const b = document.createElement('button');
             b.type = 'button';
@@ -218,11 +224,11 @@ function renderHeroStage(char) {
             b.addEventListener('click', () => {
                 loresBox.querySelectorAll('.hs-lore-chip').forEach(el => el.classList.remove('active'));
                 b.classList.add('active');
-                loreDetail.textContent = item.text || '';
+                setLoreText(item.text);
             });
             loresBox.appendChild(b);
         });
-        if (lores[0]) loreDetail.textContent = lores[0].text || '';
+        if (lores[0]) setLoreText(lores[0].text);
     }
 
     const branchesBox = $('#hero-stage-branches');
@@ -288,8 +294,19 @@ function openDetail(id) {
     $('#detail-name').textContent = c.name;
     $('#detail-title').textContent = `${c.title || ''} · ${catName(c.category)}`;
     $('#detail-tags').innerHTML = (c.tags || []).map(t => `<span class="px-tag">${esc(t)}</span>`).join('');
-    $('#detail-desc').textContent = c.desc || '（暂无简介）';
-    $('#detail-greet').textContent = '「' + (c.greeting || '……') + '」';
+    const rawDesc = (c.desc || '（暂无简介）').trim();
+    const descParas = rawDesc.split(/\n{2,}/).filter(Boolean);
+    $('#detail-desc').innerHTML = descParas.map((p, idx) => {
+        const m = p.match(/^(性格|场景|背景|关系|设定)[：:]\s*([\s\S]+)$/);
+        if (m) {
+            return `<div class="detail-para"><span class="detail-label">${esc(m[1])}</span><span>${esc(m[2])}</span></div>`;
+        }
+        if (idx === 0 && descParas.length > 1) {
+            return `<div class="detail-para lead">${esc(p)}</div>`;
+        }
+        return `<div class="detail-para">${esc(p)}</div>`;
+    }).join('');
+    $('#detail-greet').innerHTML = `<div class="lab">初见台词</div><div class="detail-greet-body">「${esc(c.greeting || '……')}」</div>`;
     /* 世界书 v1：设定集折叠区 */
     const loreBox = $('#detail-lore');
     const loreList = $('#detail-lore-list');
