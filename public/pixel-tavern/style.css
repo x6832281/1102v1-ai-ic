@@ -89,12 +89,12 @@ body {
     line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    /* 深渊黑曜石底色 + 微弱剧场光晕（轻纱压暗 bg-echo.png 避免低清像素拉伸感） */
+    /* 深渊黑曜石底色 + 适度剧场微暗遮罩（保留月夜灯影透出，同时保证前景可读性） */
     background-image:
-        radial-gradient(ellipse 68% 48% at 18% 12%, rgba(0, 209, 178, 0.065), transparent 62%),
-        radial-gradient(ellipse 56% 42% at 86% 18%, rgba(245, 158, 11, 0.045), transparent 58%),
-        linear-gradient(180deg, rgba(7, 10, 16, 0.90) 0%, rgba(7, 10, 16, 0.96) 100%),
-        url('bg-echo.png?v=2220');
+        radial-gradient(ellipse 68% 48% at 18% 12%, rgba(0, 209, 178, 0.08), transparent 62%),
+        radial-gradient(ellipse 56% 42% at 86% 18%, rgba(245, 158, 11, 0.05), transparent 58%),
+        linear-gradient(180deg, rgba(7, 10, 16, 0.26) 0%, rgba(7, 10, 16, 0.44) 100%),
+        url('bg-echo.png?v=2240');
     background-size: cover, cover, cover, cover;
     background-position: center, center, center, center;
     background-attachment: scroll, scroll, fixed, fixed;
@@ -3325,8 +3325,8 @@ body:has(.view[data-view="chat"]:not(.hidden)) #tavern-ticker {
     inset: 0;
     pointer-events: none;
     background:
-        radial-gradient(ellipse 68% 48% at 18% 12%, var(--scene-tint, rgba(0, 209, 178, 0.065)), transparent 62%),
-        var(--scene-veil, linear-gradient(180deg, rgba(7, 10, 16, 0.90) 0%, rgba(7, 10, 16, 0.96) 100%));
+        radial-gradient(ellipse 68% 48% at 18% 12%, var(--scene-tint, rgba(0, 209, 178, 0.08)), transparent 62%),
+        var(--scene-veil, linear-gradient(180deg, rgba(7, 10, 16, 0.26) 0%, rgba(7, 10, 16, 0.44) 100%));
 }
 
 .site-foot {

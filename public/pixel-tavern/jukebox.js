@@ -123,8 +123,8 @@ const PTJukebox = (() => {
             subtitle: '默认深空剧场',
             image: '/pixel-tavern/bg-echo.png',
             trackIdx: 0,
-            veil: 'linear-gradient(180deg, rgba(7, 10, 16, 0.90) 0%, rgba(7, 10, 16, 0.96) 100%)',
-            tint: 'rgba(0, 209, 178, 0.065)',
+            veil: 'linear-gradient(180deg, rgba(7, 10, 16, 0.26) 0%, rgba(7, 10, 16, 0.44) 100%)',
+            tint: 'rgba(0, 209, 178, 0.08)',
         },
         {
             id: 'bamboo',
@@ -132,8 +132,8 @@ const PTJukebox = (() => {
             subtitle: '幽篁晨曦',
             image: '/pixel-tavern/backgrounds/bg_bamboo_forest.jpg',
             trackIdx: 1,
-            veil: 'linear-gradient(180deg, rgba(7, 13, 12, 0.64) 0%, rgba(7, 11, 12, 0.80) 100%)',
-            tint: 'rgba(16, 185, 129, 0.09)',
+            veil: 'linear-gradient(180deg, rgba(7, 13, 12, 0.36) 0%, rgba(7, 11, 12, 0.56) 100%)',
+            tint: 'rgba(16, 185, 129, 0.08)',
         },
         {
             id: 'misty-lake',
@@ -141,8 +141,8 @@ const PTJukebox = (() => {
             subtitle: '远山孤亭',
             image: '/pixel-tavern/backgrounds/bg_misty_lake.jpg',
             trackIdx: 2,
-            veil: 'linear-gradient(180deg, rgba(7, 12, 16, 0.58) 0%, rgba(7, 11, 15, 0.78) 100%)',
-            tint: 'rgba(0, 209, 178, 0.08)',
+            veil: 'linear-gradient(180deg, rgba(7, 12, 16, 0.32) 0%, rgba(7, 11, 15, 0.54) 100%)',
+            tint: 'rgba(0, 209, 178, 0.07)',
         },
         {
             id: 'night-window',
@@ -150,8 +150,8 @@ const PTJukebox = (() => {
             subtitle: '灯影竹廊',
             image: '/pixel-tavern/backgrounds/bg_night_window.jpg',
             trackIdx: 3,
-            veil: 'linear-gradient(180deg, rgba(6, 10, 14, 0.56) 0%, rgba(6, 9, 14, 0.76) 100%)',
-            tint: 'rgba(245, 158, 11, 0.08)',
+            veil: 'linear-gradient(180deg, rgba(6, 10, 14, 0.30) 0%, rgba(6, 9, 14, 0.52) 100%)',
+            tint: 'rgba(245, 158, 11, 0.07)',
         },
         {
             id: 'serene-coast',
@@ -159,8 +159,8 @@ const PTJukebox = (() => {
             subtitle: '粉霞潮声',
             image: '/pixel-tavern/backgrounds/bg_serene_coast.jpg',
             trackIdx: 4,
-            veil: 'linear-gradient(180deg, rgba(10, 11, 16, 0.62) 0%, rgba(8, 10, 15, 0.80) 100%)',
-            tint: 'rgba(245, 158, 11, 0.08)',
+            veil: 'linear-gradient(180deg, rgba(10, 11, 16, 0.34) 0%, rgba(8, 10, 15, 0.54) 100%)',
+            tint: 'rgba(245, 158, 11, 0.07)',
         },
         {
             id: 'snow-mountain',
@@ -168,8 +168,8 @@ const PTJukebox = (() => {
             subtitle: '冰湖倒影',
             image: '/pixel-tavern/backgrounds/bg_snow_mountain.jpg',
             trackIdx: 5,
-            veil: 'linear-gradient(180deg, rgba(7, 10, 18, 0.60) 0%, rgba(7, 10, 16, 0.78) 100%)',
-            tint: 'rgba(56, 189, 248, 0.09)',
+            veil: 'linear-gradient(180deg, rgba(7, 10, 18, 0.32) 0%, rgba(7, 10, 16, 0.52) 100%)',
+            tint: 'rgba(56, 189, 248, 0.08)',
         },
         {
             id: 'sycamore-campus',
@@ -177,8 +177,8 @@ const PTJukebox = (() => {
             subtitle: '落叶斜阳',
             image: '/pixel-tavern/backgrounds/bg_sycamore_campus.jpg',
             trackIdx: 6,
-            veil: 'linear-gradient(180deg, rgba(12, 10, 8, 0.66) 0%, rgba(9, 10, 14, 0.82) 100%)',
-            tint: 'rgba(245, 158, 11, 0.10)',
+            veil: 'linear-gradient(180deg, rgba(12, 10, 8, 0.38) 0%, rgba(9, 10, 14, 0.58) 100%)',
+            tint: 'rgba(245, 158, 11, 0.08)',
         },
     ];
 
